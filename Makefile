@@ -62,4 +62,8 @@ logs-cleanup:
 		echo "Logs cleanup canceled."; \
 	fi
 
+todoapp-run:
+	@export POSTGRES_HOST=localhost && \
+	export LOGGER_FOLDER=${PROJECTROOT}/out/logs && \
+	
 
