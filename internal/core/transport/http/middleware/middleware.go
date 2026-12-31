@@ -1,4 +1,4 @@
-package core_middleware
+package core_transport_http_middleware
 
 import (
 	"net/http"
@@ -16,7 +16,7 @@ var (
 
 func RequestID() Middleware {
 	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func (rw http.ResponseWriter, r *http.Request) {
+		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 			requestID := r.Header.Get(requestIDHeader)
 			if requestID == "" {
 				requestID = uuid.NewString()
@@ -25,7 +25,7 @@ func RequestID() Middleware {
 			rw.Header().Set(requestIDHeader, requestID)
 
 			next.ServeHTTP(rw, r)
-		}) 
+		})
 	}
 }
 
@@ -42,8 +42,8 @@ func Logger(logger *core_logger.Logger) Middleware {
 
 			next.ServeHTTP(
 				rw, r.WithContext(
-				ctx,
-			))	
+					ctx,
+				))
 		})
 	}
 }
@@ -52,18 +52,23 @@ func Trace() Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 			log := core_logger.FromContext(r.Context())
-			
+			statusRW := core_http_response.NewHTTPResponseWriter(rw)
+
 			before := time.Now()
-			
+
 			log.Log.Debug(
 				"<<< incoming HTTP request",
 				zap.Time("time", before),
 			)
 
-			next.ServeHTTP(rw, r)
+			next.ServeHTTP(
+				statusRW,
+				r,
+			)
 
 			log.Log.Debug(
 				">>> done HTTP request",
+				zap.Int("status_code", statusRW.GetStatusCodeOrPanic()),
 				zap.Duration("latency", time.Time.Sub(before, time.Now())),
 			)
 
@@ -73,13 +78,13 @@ func Trace() Middleware {
 
 func Panic() Middleware {
 	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request){
-			
+		return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+
 			log := core_logger.FromContext(r.Context())
 
 			responseHandler := core_http_response.NewHTTPResponseHandler(rw, log)
-			
-			defer func () {
+
+			defer func() {
 				if p := recover(); p != nil {
 					responseHandler.PanicResponse(
 						"during HTTP handler got unexpected panic",

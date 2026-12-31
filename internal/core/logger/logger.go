@@ -11,7 +11,7 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
-type loggerContextKey struct {}
+type loggerContextKey struct{}
 
 var (
 	logKey = loggerContextKey{}
@@ -19,7 +19,7 @@ var (
 
 type Logger struct {
 	File *os.File
-	Log *zap.Logger
+	Log  *zap.Logger
 }
 
 func (l *Logger) Close() {
@@ -29,7 +29,7 @@ func (l *Logger) Close() {
 func (l *Logger) With(fields ...zap.Field) *Logger {
 	return &Logger{
 		File: l.File,
-		Log: l.Log.With(fields...),
+		Log:  l.Log.With(fields...),
 	}
 }
 
@@ -47,27 +47,25 @@ func FromContext(ctx context.Context) *Logger {
 
 	return log
 }
- 
+
 func NewLogger(config Config) (*Logger, error) {
 	logLvl := zap.NewAtomicLevel()
-	logLvl.UnmarshalText([]byte(config.Level))
+	if err := logLvl.UnmarshalText([]byte(config.Level)); err != nil {
+		return nil, fmt.Errorf("unmarshal log level: %w", err)
+	}
 
-
-
-	if err := os.Mkdir(config.Folder, 0744); err != nil {
+	if err := os.MkdirAll(config.Folder, 0744); err != nil {
 		return nil, fmt.Errorf(
-			"Mkdir for logger: %w",
+			"MkdirAll for logger: %w",
 			err,
 		)
 	}
-	
-	timeStamp := time.Now().Format("2006-01-02T15-04-05")
 
+	timeStamp := time.Now().Format("2006-01-02T15-04-05")
 
 	filePath := filepath.Join(config.Folder, fmt.Sprintf("%s.log", timeStamp))
 
-
-	file, err := os.OpenFile(filePath, os.O_CREATE | os.O_APPEND, 0755)
+	file, err := os.OpenFile(filePath, os.O_WRONLY|os.O_CREATE, 0755)
 
 	if err != nil {
 		return nil, fmt.Errorf(
@@ -91,8 +89,6 @@ func NewLogger(config Config) (*Logger, error) {
 
 	return &Logger{
 		File: file,
-		Log: logger,
+		Log:  logger,
 	}, nil
 }
-
-

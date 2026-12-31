@@ -20,7 +20,7 @@ func (r *UsersRepository) CreateUser(
 	query :=
 		`INSERT INTO todoapp.users (full_name, phone_number)
 	VALUES($1,$2)
-	RETURNING id, version, full_name, phone_nubmer;
+	RETURNING id, version, full_name, phone_number;
 	`
 
 	row := r.pool.QueryRow(ctx, query, user.FullName, user.PhoneNumber)
@@ -28,10 +28,10 @@ func (r *UsersRepository) CreateUser(
 	var userModel UserModel
 
 	if err := row.Scan(
-		userModel.ID,
-		userModel.Version,
-		userModel.FullName,
-		userModel.PhoneNumber,
+		&userModel.ID,
+		&userModel.Version,
+		&userModel.FullName,
+		&userModel.PhoneNumber,
 	); err != nil {
 		return domain.User{}, fmt.Errorf(
 			"row scan: %w",

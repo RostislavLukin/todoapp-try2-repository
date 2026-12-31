@@ -9,6 +9,12 @@ type UsersService struct {
 	repository Repository
 }
 
+func NewUsersService(repository Repository) *UsersService {
+	return &UsersService{
+		repository: repository,
+	}
+}
+
 type Repository interface {
 	CreateUser(
 		ctx context.Context,

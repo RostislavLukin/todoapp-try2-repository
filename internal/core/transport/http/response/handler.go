@@ -12,7 +12,7 @@ import (
 )
 
 type HTTPResponseHandler struct {
-	rw http.ResponseWriter
+	http.ResponseWriter
 	log *core_logger.Logger
 }
 
@@ -21,15 +21,15 @@ func NewHTTPResponseHandler(
 	log *core_logger.Logger,
 ) *HTTPResponseHandler {
 	return &HTTPResponseHandler{
-		rw: rw,
-		log: log,
+		ResponseWriter: rw,
+		log:            log,
 	}
 }
 
-func (h *HTTPResponseHandler) JSONResponse(response any, statusCode int,) {
-	h.rw.WriteHeader(statusCode)
+func (h *HTTPResponseHandler) JSONResponse(response any, statusCode int) {
+	h.ResponseWriter.WriteHeader(statusCode)
 
-	if err := json.NewEncoder(h.rw).Encode(response); err != nil {
+	if err := json.NewEncoder(h).Encode(response); err != nil {
 		h.log.Log.Error(
 			"write HTTP response",
 			zap.Error(err),
@@ -48,11 +48,11 @@ func (h *HTTPResponseHandler) PanicResponse(msg string, p any) {
 func (h *HTTPResponseHandler) ErrorResponse(msg string, err error) {
 	var (
 		statusCode int
-		logFunc func(msg string, fields ...zap.Field)
-		er string
-		message string
+		logFunc    func(msg string, fields ...zap.Field)
+		er         string
+		message    string
 	)
-	
+
 	switch {
 	case errors.Is(err, core_errors.ErrConflict):
 		statusCode = http.StatusConflict
@@ -74,12 +74,12 @@ func (h *HTTPResponseHandler) ErrorResponse(msg string, err error) {
 		logFunc = h.log.Log.Error
 		er = "internal_server_error"
 		message = "An unexpected error occurred"
-	} 
+	}
 
 	response := make(map[string]string, 2)
 
-	response["error"]=er
-	response["message"]=message
+	response["error"] = er
+	response["message"] = message
 
 	logFunc(msg, zap.Int("status_code", statusCode), zap.Error(err))
 

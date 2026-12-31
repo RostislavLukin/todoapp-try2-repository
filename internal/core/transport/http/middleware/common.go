@@ -1,4 +1,4 @@
-package core_middleware
+package core_transport_http_middleware
 
 import "net/http"
 
@@ -9,9 +9,9 @@ func ChainMiddleware(h http.Handler, middleware ...Middleware) http.Handler {
 		return h
 	}
 
-	for i:= len(middleware)-1; i >= 0; i -- {
+	for i := len(middleware) - 1; i >= 0; i-- {
 		h = middleware[i](h)
-	} 
+	}
 
 	return h
 }

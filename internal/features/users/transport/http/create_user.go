@@ -1,22 +1,24 @@
 package users_transport_http
 
 import (
+	"fmt"
 	"net/http"
 	"todoapp-try2/internal/core/domain"
+	core_errors "todoapp-try2/internal/core/errors"
 	core_logger "todoapp-try2/internal/core/logger"
 	core_http_request "todoapp-try2/internal/core/transport/http/request"
 	core_http_response "todoapp-try2/internal/core/transport/http/response"
 )
 
 type CreateUserRequest struct {
-	FullName string 	`json:"full_name" validate:"required=true,min=1,max=100"`
+	FullName    string  `json:"full_name" validate:"required=true,min=3,max=100"`
 	PhoneNumber *string `json:"phone_number" validate:"omitempty,min=10,max=15,startswith=+"`
 }
 
 type CreateUserResponse struct {
-	ID int              `json:"id"`
-	Version int         `json:"version"`
-	FullName string     `json:"full_name"`
+	ID          int     `json:"id"`
+	Version     int     `json:"version"`
+	FullName    string  `json:"full_name"`
 	PhoneNumber *string `json:"phone_number"`
 }
 
@@ -30,7 +32,7 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 	if err := core_http_request.DecodeAndValidate(r, &user); err != nil {
 		responseHandler.ErrorResponse(
 			"failed decode json or validate struct",
-			err,
+			fmt.Errorf("%w: %v", core_errors.ErrInvalidArgument, err),
 		)
 		return
 	}
@@ -45,6 +47,7 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 			"failed to create user",
 			err,
 		)
+		return
 	}
 
 	response := userDTOFromDomain(userDomain)
@@ -52,7 +55,7 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.JSONResponse(response, http.StatusCreated)
 }
 
-func userDomainFromDTO(userDTO CreateUserRequest) domain.User{
+func userDomainFromDTO(userDTO CreateUserRequest) domain.User {
 	return domain.NewUserUninitialized(
 		userDTO.FullName,
 		userDTO.PhoneNumber,
@@ -61,9 +64,9 @@ func userDomainFromDTO(userDTO CreateUserRequest) domain.User{
 
 func userDTOFromDomain(userDomain domain.User) CreateUserResponse {
 	return CreateUserResponse{
-		ID: userDomain.ID,
-		Version: userDomain.Version,
-		FullName: userDomain.FullName,
+		ID:          userDomain.ID,
+		Version:     userDomain.Version,
+		FullName:    userDomain.FullName,
 		PhoneNumber: userDomain.PhoneNumber,
 	}
-} 
+}

@@ -7,9 +7,9 @@ import (
 )
 
 type User struct {
-	ID int 
-	Version int
-	FullName string
+	ID          int
+	Version     int
+	FullName    string
 	PhoneNumber *string
 }
 
@@ -20,9 +20,9 @@ func NewUser(
 	phoneNumber *string,
 ) User {
 	return User{
-		ID: id,
-		Version: version,
-		FullName: fullName,
+		ID:          id,
+		Version:     version,
+		FullName:    fullName,
 		PhoneNumber: phoneNumber,
 	}
 }
@@ -42,7 +42,7 @@ func NewUserUninitialized(
 func (u *User) Validate() error {
 	fullNameLength := len([]rune(u.FullName))
 
-	if fullNameLength < 1 || fullNameLength > 100 {
+	if fullNameLength < 3 || fullNameLength > 100 {
 		return fmt.Errorf(
 			"'full_name' length=%d: must be between 1 and 100 symbols: %w",
 			fullNameLength,

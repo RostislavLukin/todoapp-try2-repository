@@ -7,13 +7,13 @@ import (
 )
 
 type Config struct {
-	Folder string `envconfig:"LOGGER_FOLDER"`
-	Level string `envconfig:"LOGGER_LEVEL"`
+	Folder string `envconfig:"FOLDER"`
+	Level  string `envconfig:"LEVEL"`
 }
 
 func NewConfig() (Config, error) {
 	var config Config
-	if err := envconfig.Process("LOGGER", config); err != nil {
+	if err := envconfig.Process("LOGGER", &config); err != nil {
 		return Config{}, fmt.Errorf(
 			"process logger env config",
 		)
