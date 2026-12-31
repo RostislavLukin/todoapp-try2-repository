@@ -34,7 +34,7 @@ migrate-action:
 migrate-up:
 	@make migrate-action action=up 
 
-migreate-down:
+migrate-down:
 	@make migrate-action action=down
 
 port-forward:
@@ -62,4 +62,9 @@ logs-cleanup:
 		echo "Logs cleanup canceled."; \
 	fi
 
+todoapp-run:
+	@export POSTGRES_HOST=localhost && \
+	export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs && \
+	go run ${PROJECT_ROOT}/cmd/todoapp/main.go
+	
 
