@@ -26,6 +26,10 @@ func NewHTTPResponseHandler(
 	}
 }
 
+func (h *HTTPResponseHandler) NoContentResponse() {
+	h.WriteHeader(http.StatusNoContent)
+}
+
 func (h *HTTPResponseHandler) JSONResponse(response any, statusCode int) {
 	h.ResponseWriter.WriteHeader(statusCode)
 

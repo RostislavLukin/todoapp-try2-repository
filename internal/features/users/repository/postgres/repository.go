@@ -1,4 +1,4 @@
-package users_repository
+package users_repository_postgres
 
 import core_repository_postgres "todoapp-try2/internal/core/repository/postgres"
 

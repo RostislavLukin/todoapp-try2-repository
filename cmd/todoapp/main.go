@@ -10,7 +10,7 @@ import (
 	core_repository_postgres "todoapp-try2/internal/core/repository/postgres"
 	core_transport_http_middleware "todoapp-try2/internal/core/transport/http/middleware"
 	core_transport_http_server "todoapp-try2/internal/core/transport/server"
-	users_repository "todoapp-try2/internal/features/users/repository"
+	users_repository_postgres "todoapp-try2/internal/features/users/repository/postgres"
 	users_service "todoapp-try2/internal/features/users/service"
 	users_transport_http "todoapp-try2/internal/features/users/transport/http"
 
@@ -42,7 +42,7 @@ func main() {
 
 	log.Log.Debug("Postgres connection pool initialized.")
 
-	usersRepository := users_repository.NewUsersRepository(pool)
+	usersRepository := users_repository_postgres.NewUsersRepository(pool)
 
 	log.Log.Debug("Application users repository layer initialized.")
 
